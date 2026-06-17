@@ -1,0 +1,1806 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrueNAS vs NetApp StorageGRID | TrueNAS Enterprise Object Storage</title>
+    <meta
+      name="description"
+      content="NetApp StorageGRID requires a dedicated appliance and separate support contract just for object storage. TrueNAS® Enterprise delivers S3-compatible object, file, and block on one platform — no second stack required."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body style="font-family: 'Inter', Helvetica, Arial, sans-serif; color: #111827; background: #fff">
+<style>
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .et_quote_content blockquote p,
+  .et_pb_slide_description .et_pb_slide_title {
+    line-height: 1.2em;
+  }
+  .et_pb_row {
+    padding: 0 !important;
+  }
+  #left-area ul,
+  .entry-content ul,
+  .et-l--body ul,
+  .et-l--footer ul,
+  .et-l--header ul {
+    list-style-type: disc;
+    padding: 0 !important;
+    line-height: 26px;
+  }
+  /* ── Reset & Base ─────────────────────────────── */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  :root {
+    --blue: #0095d5;
+    --blue-dark: #005a8d;
+    --blue-light: #e6f4fb;
+    --green: #70be44;
+    --green-dark: #4a9422;
+    --green-light: #edf7e4;
+    --navy: #0e1420;
+    --navy-mid: #1a2435;
+    --white: #ffffff;
+    --gray-100: #f4f6f8;
+    --gray-200: #e8ecf0;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --gray-900: #111827;
+    --red-light: #fff1f1;
+    --red: #dc2626;
+    --yellow: #f59e0b;
+    --font: "Inter", Helvetica, Arial, sans-serif;
+    --radius: 8px;
+    --radius-lg: 14px;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.14);
+  }
+  a {
+    color: var(--blue);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  /* ── Layout helpers ───────────────────────────── */
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .container-wide {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  section {
+    padding: 80px 0;
+  }
+  section.tight {
+    padding: 56px 0;
+  }
+
+  /* ── Sticky Nav ───────────────────────────────── */
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0 24px;
+  }
+  .nav-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.3px;
+  }
+  .nav-logo span {
+    color: var(--blue);
+  }
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover {
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-cta {
+    background: var(--green);
+    color: var(--white) !important;
+    padding: 8px 18px;
+    border-radius: var(--radius);
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    transition: background 0.15s !important;
+  }
+  .nav-cta:hover {
+    background: var(--green-dark) !important;
+    text-decoration: none !important;
+  }
+
+  /* ── Buttons ──────────────────────────────────── */
+  .btn {
+    display: inline-block;
+    padding: 14px 28px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--green);
+    color: var(--white);
+    border: 2px solid transparent;
+  }
+  .btn-primary:hover {
+    background: var(--green-dark);
+    text-decoration: none;
+    color: var(--white);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--gray-900);
+    border: 2px solid var(--gray-400);
+  }
+  .btn-secondary:hover {
+    border-color: var(--gray-900);
+    text-decoration: none;
+    color: var(--gray-900);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--blue);
+    border: 2px solid var(--blue);
+  }
+  .btn-outline:hover {
+    background: var(--blue);
+    color: var(--white);
+    text-decoration: none;
+  }
+  .btn-lg {
+    padding: 17px 36px;
+    font-size: 16px;
+  }
+
+  /* ── Labels / Badges ─────────────────────────── */
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-green {
+    background: var(--green-light);
+    color: var(--green-dark);
+  }
+  .badge-blue {
+    background: var(--blue-light);
+    color: var(--blue-dark);
+  }
+
+  /* ── Section Labels ───────────────────────────── */
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 14px;
+  }
+  .section-label.light {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* ── HERO ─────────────────────────────────────── */
+  .hero {
+    background: var(--white);
+    padding: 100px 0 80px;
+    overflow: hidden;
+    position: relative;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at 70% 50%,
+      rgba(0, 149, 213, 0.07) 0%,
+      transparent 65%
+    );
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+  }
+  .hero-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(240, 163, 50, 0.1);
+    border: 1px solid rgba(240, 163, 50, 0.4);
+    border-radius: 100px;
+    padding: 7px 14px;
+    margin-bottom: 28px;
+  }
+  .hero-trigger-dot {
+    width: 8px;
+    height: 8px;
+    background: #e08c1a;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .hero-trigger span {
+    font-size: 13px;
+    font-weight: 500;
+    color: #b06800;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 800;
+    color: var(--gray-900);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    max-width: 760px;
+    margin-bottom: 24px;
+  }
+  .hero h1 .accent {
+    color: var(--blue);
+  }
+  .hero h1 .accent-green {
+    color: var(--green-dark);
+  }
+  .hero-sub {
+    font-size: 18px;
+    color: var(--gray-600);
+    max-width: 600px;
+    margin-bottom: 40px;
+    line-height: 1.65;
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 56px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--gray-200);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    max-width: 800px;
+  }
+  .hero-stat {
+    background: var(--gray-100);
+    padding: 22px 24px;
+  }
+  .hero-stat-val {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--gray-900);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .hero-stat-val .unit {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--blue);
+  }
+  .hero-stat-label {
+    font-size: 13px;
+    color: var(--gray-600);
+    line-height: 1.4;
+  }
+
+  /* ── Threshold Banner ─────────────────────────── */
+  .threshold-banner {
+    background: linear-gradient(135deg, var(--blue-dark) 0%, #0082bb 100%);
+    padding: 48px 0;
+  }
+  .threshold-inner {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .threshold-number {
+    font-size: clamp(48px, 8vw, 80px);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .threshold-number span {
+    color: #7bdcb5;
+  }
+  .threshold-text h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .threshold-text p {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  /* ── Section: Why Teams Switch ────────────────── */
+  .why-switch {
+    background: var(--gray-100);
+  }
+  .why-switch h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+  }
+  .why-switch .lead {
+    font-size: 17px;
+    color: var(--gray-600);
+    max-width: 560px;
+    margin-bottom: 48px;
+  }
+  .reasons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .reason-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    transition:
+      box-shadow 0.2s,
+      transform 0.2s;
+  }
+  .reason-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+  .reason-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius);
+    background: var(--blue-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .reason-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .reason-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--gray-900);
+  }
+  .reason-card p {
+    font-size: 14px;
+    color: var(--gray-600);
+    line-height: 1.65;
+  }
+  .reason-card .proof-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green-dark);
+    background: var(--green-light);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  /* ── Section: Comparison Table ────────────────── */
+  .comparison {
+    background: var(--white);
+  }
+  .comparison h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+  .comparison .lead {
+    font-size: 16px;
+    color: var(--gray-600);
+    margin-bottom: 40px;
+    max-width: 520px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead {
+    background: var(--navy);
+  }
+  thead th {
+    padding: 18px 20px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    color: rgba(255, 255, 255, 0.6);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  }
+  thead th.col-truenas {
+    color: var(--green);
+  }
+  thead th.col-feature {
+    color: rgba(255, 255, 255, 0.9);
+    width: 32%;
+  }
+  thead th.col-dell {
+    color: #f87171;
+  }
+  .section-row td {
+    background: var(--gray-100);
+    padding: 10px 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--gray-600);
+    border-top: 1px solid var(--gray-200);
+  }
+  tbody tr td {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--gray-200);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+  tbody tr:hover td {
+    background: var(--gray-100);
+  }
+  .col-truenas {
+    color: var(--green-dark);
+    font-weight: 500;
+  }
+  .col-dell {
+    color: var(--gray-600);
+  }
+  .win {
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+  .win::before {
+    content: "✓ ";
+  }
+  .lose {
+    color: #9ca3af;
+  }
+  .lose::before {
+    content: "✗ ";
+  }
+  .partial {
+    color: var(--yellow);
+  }
+  .table-note {
+    font-size: 12px;
+    color: var(--gray-400);
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  /* ── Section: Honest Fit ─────────────────────── */
+  .honest-fit {
+    background: var(--gray-100);
+  }
+  .honest-fit h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+  .honest-fit .lead {
+    font-size: 16px;
+    color: var(--gray-600);
+    margin-bottom: 40px;
+  }
+  .fit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 680px) {
+    .fit-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .fit-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    border: 1px solid var(--gray-200);
+  }
+  .fit-card.truenas-wins {
+    border-top: 3px solid var(--green);
+  }
+  .fit-card.dell-wins {
+    border-top: 3px solid var(--gray-400);
+  }
+  .fit-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .fit-logo {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+  .fit-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gray-600);
+    letter-spacing: 0.3px;
+  }
+  .fit-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .fit-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--gray-600);
+  }
+  .fit-list li .check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .fit-list li .check.green {
+    background: var(--green-light);
+    color: var(--green-dark);
+  }
+  .fit-list li .check.gray {
+    background: var(--gray-100);
+    color: var(--gray-600);
+  }
+  .fit-cta-note {
+    margin-top: 32px;
+    background: var(--navy);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .fit-cta-note p {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 500px;
+  }
+  .fit-cta-note strong {
+    color: var(--white);
+  }
+
+  /* ── Section: Social Proof ────────────────────── */
+  .proof {
+    background: var(--navy);
+  }
+  .proof-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+  .proof h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    max-width: 500px;
+  }
+  .gartner-badge {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-lg);
+    padding: 20px 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .gartner-score {
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+  }
+  .gartner-score .stars {
+    color: #fbbf24;
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+  .gartner-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 4px;
+  }
+  .gartner-sub {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+    margin-top: 2px;
+  }
+
+  .proof-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  @media (max-width: 680px) {
+    .proof-metrics {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .proof-metric {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+  .proof-metric-val {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .proof-metric-val .accent {
+    color: var(--green);
+  }
+  .proof-metric-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .comparison-bar {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    margin-bottom: 40px;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .bar-row:last-child {
+    margin-bottom: 0;
+  }
+  .bar-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .bar-name {
+    font-size: 13px;
+    font-weight: 600;
+    width: 130px;
+    flex-shrink: 0;
+  }
+  .bar-name.truenas {
+    color: var(--green);
+  }
+  .bar-name.dell {
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .bar-track {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 100px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+  }
+  .bar-fill.truenas {
+    background: var(--green);
+  }
+  .bar-fill.dell {
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .bar-score {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .review-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+  }
+  .review-stars {
+    color: #fbbf24;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+  .review-text {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1.65;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  .review-attr {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.45);
+  }
+  .review-attr strong {
+    color: rgba(255, 255, 255, 0.65);
+    font-style: normal;
+  }
+  .reviews-source {
+    margin-top: 20px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.35);
+    text-align: center;
+  }
+
+  /* ── Customer Experience Numbers ─────────────── */
+  .cx-compare {
+    background: var(--white);
+  }
+  .cx-compare h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+  .cx-compare .lead {
+    font-size: 16px;
+    color: var(--gray-600);
+    margin-bottom: 48px;
+    max-width: 520px;
+  }
+  .cx-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 680px) {
+    .cx-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cx-card {
+    border-radius: var(--radius-lg);
+    padding: 36px;
+    border: 1px solid var(--gray-200);
+  }
+  .cx-card.truenas {
+    background: var(--green-light);
+    border-color: #c2e3a8;
+  }
+  .cx-card.dell {
+    background: var(--gray-100);
+    border-color: var(--gray-200);
+  }
+  .cx-card-header {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .cx-card.truenas .cx-card-header {
+    color: var(--green-dark);
+  }
+  .cx-card.dell .cx-card-header {
+    color: var(--gray-400);
+  }
+  .cx-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .cx-metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    gap: 16px;
+  }
+  .cx-metric-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .cx-metric-label {
+    font-size: 13px;
+    color: var(--gray-600);
+  }
+  .cx-metric-val {
+    font-size: 15px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .cx-card.truenas .cx-metric-val {
+    color: var(--green-dark);
+  }
+  .cx-card.dell .cx-metric-val {
+    color: var(--gray-600);
+  }
+
+  /* ── Final CTA ────────────────────────────────── */
+  .final-cta {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    padding: 96px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .final-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at 50% 0%,
+      rgba(0, 149, 213, 0.18) 0%,
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+  .final-cta-inner {
+    position: relative;
+    z-index: 1;
+  }
+  .final-cta h2 {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.2em;
+  }
+  .final-cta p {
+    font-size: 17px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 40px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    text-wrap: balance;
+  }
+  .final-cta-note {
+    margin-top: 20px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  /* ── Footer ───────────────────────────────────── */
+  .site-footer {
+    background: #060c14;
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .site-footer p {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  /* ── Divider ──────────────────────────────────── */
+  .divider {
+    height: 1px;
+    background: var(--gray-200);
+  }
+
+  /* ── Responsive tweaks ────────────────────────── */
+  @media (max-width: 760px) {
+    section {
+      padding: 56px 0;
+    }
+    .nav-links {
+      display: none;
+    }
+    .threshold-inner {
+      flex-direction: column;
+      gap: 16px;
+    }
+    .proof-metrics {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
+<!-- ── STICKY NAV ──────────────────────────────────── -->
+<nav class="site-nav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <a href="https://www.truenas.com"
+        ><img
+          style="max-width: 180px"
+          src="https://www.truenas.com/wp-content/uploads/2026/02/truenas-logo-full-color-rgb.png"
+      /></a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#why-switch">Why Teams Switch</a></li>
+      <li><a href="#cx">Customer Experience</a></li>
+      <li><a href="#comparison">Compare</a></li>
+      <li><a href="#honest-fit">Honest Fit Guide</a></li>
+      <li><a href="#proof">Customer Reviews</a></li>
+      <li><a class="nav-cta quote-pop-up hrefless">Schedule Assessment</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── HERO ───────────────────────────────────────── -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-trigger">
+      <div class="hero-trigger-dot"></div>
+      <span>A note for StorageGRID customers.</span>
+    </div>
+
+    <h1>
+      <span class="accent">S3-compatible</span> object storage.<br />
+      No dedicated appliance.<br />
+      <span class="accent-green">No separate support contract.</span>
+    </h1>
+
+    <p class="hero-sub">
+      StorageGRID is a capable object store — but it's a silo. It requires its
+      own hardware, its own management interface, and its own support
+      relationship on top of whatever else you run from NetApp. TrueNAS®
+      Enterprise gives you S3-compatible object storage on the same platform as
+      your file and block workloads — one OS, one support contract — with
+      OpenZFS data integrity built in at every layer.
+    </p>
+
+    <div class="hero-ctas">
+      <a class="btn btn-primary btn-lg quote-pop-up hrefless"
+        >Schedule an Object Storage Assessment</a
+      >
+      <a href="#comparison" class="btn btn-secondary btn-lg"
+        >See the Comparison</a
+      >
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val">1<span class="unit"> Platform</span></div>
+        <div class="hero-stat-label">
+          S3 object, file &amp; block —<br />no second appliance, no second license
+        </div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">40<span class="unit"> PB+</span></div>
+        <div class="hero-stat-label">
+          Raw capacity per TrueNAS<br />Enterprise appliance
+        </div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">4.9<span class="unit"> ★</span></div>
+        <div class="hero-stat-label">
+          Gartner Peer Insights<br />99% willing to recommend · 198 reviews
+        </div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">0<span class="unit"> Add-ons</span></div>
+        <div class="hero-stat-label">
+          Object storage is included.<br />No separate StorageGRID license.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── THRESHOLD BANNER ────────────────────────────── -->
+<div class="threshold-banner">
+  <div class="container">
+    <div class="threshold-inner">
+      <div class="threshold-number">1 <span>Platform</span></div>
+      <div class="threshold-text">
+        <h3>If you need S3 and don't want a second storage platform to get it, TrueNAS is worth a serious look.</h3>
+        <p>
+          StorageGRID is a dedicated object-only product — purpose-built,
+          appliance-based, and managed separately from NetApp ONTAP. If you
+          already run ONTAP for file and block, StorageGRID adds a second
+          hardware platform, a second management UI, and a second support
+          contract. TrueNAS Enterprise works differently. S3-compatible object
+          storage runs natively on the same platform as NFS, SMB, iSCSI, and
+          Fibre Channel — no re-architecting, no new appliance, no new vendor
+          relationship.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── WHY TEAMS SWITCH ────────────────────────────── -->
+<section class="why-switch" id="why-switch">
+  <div class="container">
+    <div class="section-label">Why teams switch</div>
+    <h2>Six reasons storage teams choose TrueNAS over NetApp StorageGRID</h2>
+    <p class="lead">
+      Most teams reach out when they're evaluating whether to stand up a second
+      NetApp platform just to add object storage — and doing the real math for
+      the first time.
+    </p>
+
+    <div class="reasons-grid">
+      <div class="reason-card">
+        <div class="reason-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#0095D5"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+          </svg>
+        </div>
+        <h3>Object Storage Without the Silo</h3>
+        <p>
+          StorageGRID requires dedicated hardware starting around $60K and runs
+          its own management plane separate from ONTAP. TrueNAS Enterprise adds
+          S3-compatible object to your existing file and block environment —
+          same platform, same team, same support contract. You consolidate
+          vendors instead of adding one.
+        </p>
+        <span class="proof-tag">Native unified platform</span>
+      </div>
+
+      <div class="reason-card">
+        <div class="reason-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#0095D5"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </div>
+        <h3>Production in Days, Not Weeks</h3>
+        <p>
+          StorageGRID deployments typically require NetApp professional services
+          for grid configuration, node planning, and ILM policy design. TrueNAS
+          is browser-configured. If you can open a browser, you can provision
+          S3-compatible object storage at petabyte scale — usually
+          production-ready in under 48 hours.
+        </p>
+        <span class="proof-tag">Typical deployment: &lt; 48 hours</span>
+      </div>
+
+      <div class="reason-card">
+        <div class="reason-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#0095D5"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+        </div>
+        <h3>OpenZFS Data Integrity at Every Layer</h3>
+        <p>
+          StorageGRID protects objects via erasure coding. TrueNAS Enterprise
+          adds OpenZFS underneath — native block-level checksums, self-healing,
+          and triple parity protection running at the filesystem layer, before
+          erasure coding is even applied. Data corruption doesn't silently
+          propagate. It gets caught and corrected.
+        </p>
+        <span class="proof-tag">ZFS self-healing on every read</span>
+      </div>
+
+      <div class="reason-card">
+        <div class="reason-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#0095D5"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="12" y1="1" x2="12" y2="23" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+        </div>
+        <h3>Transparent, All-Inclusive Pricing</h3>
+        <p>
+          StorageGRID uses capacity-based licensing with no published list price
+          — you call sales to find out what you'll pay. TrueNAS Enterprise
+          pricing is all-inclusive: one contract covers all protocols, all
+          features, all capacity. No per-TB object licensing. No surprises at
+          renewal.
+        </p>
+        <span class="proof-tag">Published pricing available</span>
+      </div>
+
+      <div class="reason-card">
+        <div class="reason-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#0095D5"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
+        <h3>One Operational Model</h3>
+        <p>
+          Running ONTAP and StorageGRID today means two upgrade cycles, two
+          monitoring tools, and two support relationships. TrueNAS consolidates
+          file, block, and object under one OS, one support contract, and one
+          vendor relationship. Your team learns it once. Operational complexity
+          shrinks as coverage expands.
+        </p>
+        <span class="proof-tag">One vendor, one contract</span>
+      </div>
+
+      <div class="reason-card">
+        <div class="reason-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#0095D5"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+        </div>
+        <h3>Open Hardware, Your Refresh Timeline</h3>
+        <p>
+          StorageGRID runs on NetApp's proprietary appliance family. When a
+          model reaches end-of-life, you refresh on NetApp's schedule. TrueNAS
+          Enterprise runs on open hardware or TrueNAS-certified systems — your
+          choice of vendor, your control over when you upgrade.
+        </p>
+        <span class="proof-tag">Open architecture, standard hardware</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CUSTOMER EXPERIENCE ──────────────────────────── -->
+<section class="cx-compare" id="cx">
+  <div class="container">
+    <div class="section-label">Customer experience</div>
+    <h2>Where the difference shows up most</h2>
+    <p class="lead">
+      Teams that have used both consistently say the same thing: the support gap
+      is what they didn't expect.
+    </p>
+
+    <div class="cx-grid">
+      <div class="cx-card truenas">
+        <div class="cx-card-header">TrueNAS Enterprise</div>
+        <div class="cx-metrics">
+          <div class="cx-metric-row">
+            <div class="cx-metric-label">Gartner Peer Insights rating</div>
+            <div class="cx-metric-val">4.9 / 5.0 ★</div>
+          </div>
+          <div class="cx-metric-row">
+            <div class="cx-metric-label">Willing to recommend</div>
+            <div class="cx-metric-val">99%</div>
+          </div>
+          <div class="cx-metric-row">
+            <div class="cx-metric-label">% 5-star reviews</div>
+            <div class="cx-metric-val">89%</div>
+          </div>
+          <div class="cx-metric-row">
+            <div class="cx-metric-label">Verified Gartner reviews</div>
+            <div class="cx-metric-val">198</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cx-card dell">
+        <div class="cx-card-header">NetApp StorageGRID</div>
+        <div class="cx-metrics">
+          <div class="cx-metric-row">
+            <div class="cx-metric-label">Gartner Peer Insights rating</div>
+            <div class="cx-metric-val">4.8 / 5.0</div>
+          </div>
+          <div class="cx-metric-row">
+            <div class="cx-metric-label">Willing to recommend</div>
+            <div class="cx-metric-val">93%</div>
+          </div>
+          <div class="cx-metric-row">
+            <div class="cx-metric-label">% 5-star reviews</div>
+            <div class="cx-metric-val">71%</div>
+          </div>
+          <div class="cx-metric-row">
+            <div class="cx-metric-label">Verified Gartner reviews</div>
+            <div class="cx-metric-val">872</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMPARISON TABLE ─────────────────────────────── -->
+<section class="comparison" id="comparison">
+  <div class="container">
+    <div class="section-label">Full comparison</div>
+    <h2>NetApp StorageGRID vs TrueNAS Enterprise</h2>
+    <p class="lead">
+      Feature-by-feature based on published specs and Gartner data. We've noted
+      where StorageGRID leads too.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-feature">Feature / Category</th>
+            <th class="col-dell">NetApp StorageGRID</th>
+            <th class="col-truenas">TrueNAS Enterprise</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Protocol Coverage -->
+          <tr class="section-row">
+            <td colspan="3">Protocol Coverage</td>
+          </tr>
+          <tr>
+            <td>S3-compatible object storage</td>
+            <td class="col-dell">
+              <span class="win" style="color: #16a34a">Supported (object-only platform)</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Native, included at no extra cost</span>
+            </td>
+          </tr>
+          <tr>
+            <td>File — NFS / SMB</td>
+            <td class="col-dell">
+              <span class="lose">Requires separate ONTAP platform</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Native</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Block — iSCSI / NVMe-oF</td>
+            <td class="col-dell">
+              <span class="lose">Not supported</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Native</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Unified management UI (all protocols)</td>
+            <td class="col-dell">
+              <span class="lose">Object only — separate UI from ONTAP</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">All protocols, one interface</span>
+            </td>
+          </tr>
+
+          <!-- Hardware & Capacity -->
+          <tr class="section-row">
+            <td colspan="3">Hardware &amp; Capacity</td>
+          </tr>
+          <tr>
+            <td>Hardware model</td>
+            <td class="col-dell">
+              <span class="lose">Proprietary NetApp appliances required (SGF6112, SG6160, and family)</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Open hardware or TrueNAS-certified systems</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Max single-system capacity</td>
+            <td class="col-dell">
+              <span class="lose">Node-limited — must scale out across appliances</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Up to 40 PB+ raw, single system</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Refresh timeline control</td>
+            <td class="col-dell">
+              <span class="lose">NetApp appliance EOL dictates refresh</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Your schedule, your hardware choice</span>
+            </td>
+          </tr>
+
+          <!-- Data Protection -->
+          <tr class="section-row">
+            <td colspan="3">Data Protection &amp; Integrity</td>
+          </tr>
+          <tr>
+            <td>Object durability</td>
+            <td class="col-dell" style="color: #16a34a; font-weight: 500">
+              ✓ Erasure coding
+            </td>
+            <td class="col-truenas">
+              <span class="win">Erasure coding + OpenZFS underneath</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Filesystem-level checksums with self-healing</td>
+            <td class="col-dell">
+              <span class="lose">Not available — no filesystem-level checksums</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">ZFS 256-bit checksums on every block/read</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Triple parity protection</td>
+            <td class="col-dell">
+              <span class="lose">Not available</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Supported</span>
+            </td>
+          </tr>
+          <tr>
+            <td>ILM policy engine</td>
+            <td class="col-dell" style="color: #16a34a; font-weight: 500">
+              ✓ Advanced ILM for multi-site replication
+            </td>
+            <td class="col-truenas" style="color: #9ca3af">
+              ◑ Standard replication — complex ILM not available
+            </td>
+          </tr>
+
+          <!-- Economics -->
+          <tr class="section-row">
+            <td colspan="3">Economics &amp; Vendor Model</td>
+          </tr>
+          <tr>
+            <td>Pricing model</td>
+            <td class="col-dell">
+              <span class="lose">Capacity-based licensing, no public list price</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">All-inclusive, published pricing</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Per-TB object licensing fees</td>
+            <td class="col-dell">
+              <span class="lose">Yes — separate object capacity licensing</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">None — object storage included</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Support contracts required</td>
+            <td class="col-dell">
+              <span class="lose">Separate contract from ONTAP</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">One contract covers all workloads</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Vendor lock-in</td>
+            <td class="col-dell">
+              <span class="lose">High — proprietary appliances required</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Open architecture, standard hardware</span>
+            </td>
+          </tr>
+
+          <!-- Deployment & Support -->
+          <tr class="section-row">
+            <td colspan="3">Deployment &amp; Support</td>
+          </tr>
+          <tr>
+            <td>Typical deployment timeline</td>
+            <td class="col-dell">
+              <span class="lose">Professional services engagement typically required</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Production-ready in &lt; 48 hours, typical</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Gartner Peer Insights 5-star ratings</td>
+            <td class="col-dell"><span class="lose">71%</span></td>
+            <td class="col-truenas">
+              <span class="win">89%</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Free evaluation tier</td>
+            <td class="col-dell">
+              <span class="lose">Not available</span>
+            </td>
+            <td class="col-truenas">
+              <span class="win">Yes</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="table-note">
+      Comparison based on publicly available specifications, Gartner Peer
+      Insights data, and TrueNAS product documentation as of June 2026. Claims
+      about NetApp StorageGRID are based on published NetApp documentation.
+      Always verify current specs directly with vendors.
+    </p>
+  </div>
+</section>
+
+<!-- ── HONEST FIT GUIDE ────────────────────────────── -->
+<section class="honest-fit" id="honest-fit">
+  <div class="container">
+    <div class="section-label">Honest fit guide</div>
+    <h2>We'll tell you if we're not the right fit.</h2>
+    <p class="lead">
+      Not every workload belongs on TrueNAS. Here's where TrueNAS is the clear
+      winner — and where StorageGRID may still make sense.
+    </p>
+
+    <div class="fit-grid">
+      <div class="fit-card truenas-wins">
+        <div class="fit-card-header">
+          <div class="fit-logo">TrueNAS Enterprise is a better fit when:</div>
+        </div>
+        <ul class="fit-list">
+          <li>
+            <span class="check green">✓</span>
+            <span>You want S3-compatible object storage alongside file and block — without deploying a second platform.</span>
+          </li>
+          <li>
+            <span class="check green">✓</span>
+            <span>You need transparent, predictable pricing on a unified storage contract.</span>
+          </li>
+          <li>
+            <span class="check green">✓</span>
+            <span>Your team wants one vendor, one support relationship, and one operational model to cover all storage workloads.</span>
+          </li>
+          <li>
+            <span class="check green">✓</span>
+            <span>You're standardizing on OpenZFS for storage-layer data integrity across all protocols.</span>
+          </li>
+          <li>
+            <span class="check green">✓</span>
+            <span>You need to be in production fast, without a professional services engagement.</span>
+          </li>
+          <li>
+            <span class="check green">✓</span>
+            <span>You're consolidating storage vendors, not adding another.</span>
+          </li>
+          <li>
+            <span class="check green">✓</span>
+            <span>You want to evaluate the product for free before committing.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="fit-card dell-wins">
+        <div class="fit-card-header">
+          <div class="fit-logo">StorageGRID may be a better fit when:</div>
+        </div>
+        <ul class="fit-list">
+          <li>
+            <span class="check gray">✓</span>
+            <span>You're already running ONTAP with FabricPool and need native object tiering within the existing NetApp ecosystem.</span>
+          </li>
+          <li>
+            <span class="check gray">✓</span>
+            <span>You require multi-site global namespace replication at exabyte scale with StorageGRID's ILM policy engine for complex regulatory compliance scenarios.</span>
+          </li>
+          <li>
+            <span class="check gray">✓</span>
+            <span>Your environment is fully standardized on the NetApp Console management plane and a second platform adds no net overhead.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="fit-cta-note">
+      <p>
+        <strong>Exploring what's right for you?</strong> Talk to one of our
+        engineers. We'll tell you honestly whether TrueNAS is the right fit —
+        and if it isn't, we'll say so. No obligation. No forms. Just a
+        conversation.
+      </p>
+      <a class="btn btn-primary quote-pop-up hrefless">Talk to an Engineer</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROOF / REVIEWS ─────────────────────────────── -->
+<section class="proof" id="proof">
+  <div class="container">
+    <div class="proof-header">
+      <div>
+        <div class="section-label light">Customer reviews</div>
+        <h2>Don't take our word for it.</h2>
+      </div>
+      <div class="gartner-badge">
+        <div class="gartner-score">4.9<span class="stars">★</span></div>
+        <div class="gartner-label">Gartner Peer Insights</div>
+        <div class="gartner-sub">
+          198 verified reviews · 99% willing to recommend
+        </div>
+      </div>
+    </div>
+
+    <div class="proof-metrics">
+      <div class="proof-metric">
+        <div class="proof-metric-val"><span class="accent">4.9</span>/5</div>
+        <div class="proof-metric-label">Overall Gartner rating</div>
+      </div>
+      <div class="proof-metric">
+        <div class="proof-metric-val"><span class="accent">99%</span></div>
+        <div class="proof-metric-label">Willing to recommend</div>
+      </div>
+      <div class="proof-metric">
+        <div class="proof-metric-val"><span class="accent">89%</span></div>
+        <div class="proof-metric-label">Rate 5 out of 5 stars</div>
+      </div>
+    </div>
+
+    <div class="comparison-bar">
+      <div
+        style="
+          font-size: 13px;
+          color: rgba(255, 255, 255, 0.5);
+          margin-bottom: 18px;
+          font-weight: 600;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
+        "
+      >
+        Gartner Peer Insights 5-Star Rating Comparison
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Rating</div>
+        <div class="bar-name truenas">TrueNAS</div>
+        <div class="bar-track">
+          <div class="bar-fill truenas" style="width: 89%"></div>
+        </div>
+        <div class="bar-score">89%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"></div>
+        <div class="bar-name dell">StorageGRID</div>
+        <div class="bar-track">
+          <div class="bar-fill dell" style="width: 71%"></div>
+        </div>
+        <div class="bar-score" style="color: rgba(255, 255, 255, 0.4)">71%</div>
+      </div>
+    </div>
+
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">
+          "I have been using TrueNAS for nearly 15 years. In all the years of
+          using this platform, I have never had any issues. There are very few
+          products or companies I promote — but this is one of them."
+        </p>
+        <div class="review-attr">
+          <strong>Director of IT</strong> · Education · United States
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">
+          "Outstanding 15+ years with FreeNAS/TrueNAS — zero data loss,
+          unbeatable ZFS reliability, and over 75% lower TCO than proprietary
+          systems."
+        </p>
+        <div class="review-attr">
+          <strong>CTO</strong> · Government · United States
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">
+          "Brief meetings with exceptional turnaround time. A solution perfectly
+          tailored to our needs. I have consistently gone out of my way to
+          recommend this vendor at every new employer."
+        </p>
+        <div class="review-attr">
+          <strong>Data Analyst</strong> · Energy &amp; Utilities · United States
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">
+          "TrueNAS is rock solid on both hardware and software. We have never
+          had a controller failure. We have not lost a single byte of data.
+          Support is quick to dispatch replacement drives."
+        </p>
+        <div class="review-attr">
+          <strong>IT Manager</strong> · Professional Services · United States
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">
+          "The performance of the F-Series is unmatched at this price point.
+          OpenZFS just works — and customer support actually knows what they are
+          talking about."
+        </p>
+        <div class="review-attr">
+          <strong>IT Associate</strong> · Manufacturing · United States
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">
+          "The team is excellent to work with. The storage is fast, stable, and
+          the price was right. We started with one unit and liked it so much we
+          bought a second not long after."
+        </p>
+        <div class="review-attr">
+          <strong>Director of IT</strong> · Education · United States
+        </div>
+      </div>
+    </div>
+
+    <p class="reviews-source">
+      Source: Gartner Peer Insights verified reviews for TrueNAS Enterprise.
+      Collected by Gartner, not TrueNAS.
+    </p>
+  </div>
+</section>
+
+<!-- ── FINAL CTA ────────────────────────────────────── -->
+<section class="final-cta" id="cta">
+  <div class="container final-cta-inner">
+    <h2>Your object storage workload deserves a real architecture conversation.</h2>
+    <p>
+      StorageGRID isn't the wrong choice for every team. But if you're standing
+      up a second NetApp platform just to get S3 — paying for a separate
+      appliance, a separate license, and a separate support contract — there's a
+      more direct path. Our architects will review your requirements and show you
+      exactly what a unified platform looks like in your environment. No
+      obligation, no pitch deck until you ask for one.
+    </p>
+    <p class="final-cta-note">
+      Speak directly with an engineer. No obligation.
+    </p>
+    <center>
+      <a class="btn btn-primary btn-lg quote-pop-up hrefless"
+        >Schedule an Architecture Review</a
+      >
+    </center>
+  </div>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────── -->
+<footer class="site-footer">
+  <p>
+    TrueNAS® is a registered trademark of iXsystems, Inc. · © 2026 iXsystems,
+    Inc. ·
+    <a href="https://www.truenas.com" style="color: rgba(255, 255, 255, 0.4)"
+      >truenas.com</a
+    >
+  </p>
+</footer>
+  </body>
+</html>
